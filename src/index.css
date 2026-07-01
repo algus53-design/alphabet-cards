@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/* 다크모드를 클래스(.dark) 기반으로 동작시키기 위한 설정 (Tailwind v4) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 기본 배경/폰트: 어두운 테마를 기본값으로 */
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Pretendard', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+/* ===== 양면인쇄용 플래시카드 시트 ===== */
+/* A4 한 장 = 2열 × 4행 = 8장 */
+.print-page {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 8mm;
+  margin: 0 auto 8mm;
+  background: #fff;
+}
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 4mm;
+  height: 281mm; /* 297 - 위아래 여백 16 */
+}
+.print-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed #bbb;
+  border-radius: 3mm;
+}
+.print-front,
+.print-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.print-front img {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+}
+.print-letters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 8mm;
+  align-items: center;
+  justify-items: center;
+  color: #111;
+}
+.print-serif {
+  font-family: 'Batang', 'Andika', serif;
+  font-weight: 700;
+  font-size: 30pt;
+  line-height: 1.1;
+}
+.print-comic {
+  font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+  font-weight: 700;
+  font-size: 30pt;
+  line-height: 1.1;
+}
+.print-lower {
+  font-weight: 400;
+  color: #444;
+}
+.print-index {
+  position: absolute;
+  right: 2mm;
+  bottom: 1.5mm;
+  font-size: 7pt;
+  color: #aaa;
+}
+
+/* 화면에서는 축소 미리보기 */
+@media screen {
+  .print-root {
+    zoom: 0.5;
+  }
+  .print-page {
+    box-shadow: 0 0 0 1px #d1d5db;
+  }
+}
+
+/* 실제 인쇄 시: 관리자 UI 숨기고 시트만, 페이지마다 넘김 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-root {
+    zoom: 1;
+  }
+  .print-page {
+    margin: 0;
+    box-shadow: none;
+    page-break-after: always;
+  }
+  .print-root > div:last-child .print-page:last-child {
+    page-break-after: auto;
+  }
+}

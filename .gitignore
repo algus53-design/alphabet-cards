@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.DS_Store
+
+# 저장소 최상위에 남아있는 원본/작업용 이미지 (앱은 public/images 만 사용)
+/*.png
+/*.jpg
+/*.jpeg
+/*.jfif
+/*.webp
