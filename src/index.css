@@ -21,6 +21,16 @@ body {
 
 /* ===== 양면인쇄용 플래시카드 시트 ===== */
 /* A4 한 장에 2/4/8장 중 선택 (열/행 배치는 PrintSheets.jsx가 인라인 style로 지정) */
+/* 기본(2·8장)은 세로(A4 portrait), 4장은 가로(A4 landscape)가 카드 비율에 더 잘 맞음 */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@page landscape {
+  size: A4 landscape;
+  margin: 0;
+}
+
 .print-page {
   box-sizing: border-box;
   width: 210mm;
@@ -33,6 +43,16 @@ body {
   display: grid;
   gap: 4mm;
   height: 281mm; /* 297 - 위아래 여백 16 */
+}
+
+/* 4장 배치: 용지를 가로로 전환 */
+.print-layout-4 .print-page {
+  page: landscape;
+  width: 297mm;
+  min-height: 210mm;
+}
+.print-layout-4 .print-grid {
+  height: 194mm; /* 210 - 위아래 여백 16 */
 }
 .print-cell {
   position: relative;
