@@ -69,6 +69,9 @@ export default function AdminPage() {
   // 내장 카드 + 교사가 추가한 카드 (인쇄/목록에 함께 사용)
   const { all, remote, reload } = useCards()
 
+  // 한 장(A4)에 넣을 카드 수 (2/4/8)
+  const [layout, setLayout] = useState(8)
+
   if (!unlocked) return <PasswordGate onUnlock={() => setUnlocked(true)} />
 
   return (
@@ -99,6 +102,27 @@ export default function AdminPage() {
               프린터에서 <b className="text-slate-200">양면인쇄(긴 쪽 넘김)</b>로
               출력한 뒤, 점선을 따라 잘라 카드로 만드세요.
             </p>
+
+            {/* 한 장에 넣을 카드 수 선택 */}
+            <div className="mt-4 flex items-center gap-2">
+              <span className="text-sm text-slate-400">한 장(A4)에</span>
+              {[2, 4, 8].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setLayout(n)}
+                  className={
+                    'rounded-lg px-3 py-1.5 text-sm font-bold transition ' +
+                    (layout === n
+                      ? 'bg-sky-500 text-white'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700')
+                  }
+                >
+                  {n}장
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
               onClick={() => window.print()}
@@ -121,7 +145,7 @@ export default function AdminPage() {
 
       {/* 인쇄 대상: 화면에선 축소 미리보기, 인쇄 시엔 이 부분만 실제 출력 */}
       <div className="print-root bg-slate-800 pb-6">
-        <PrintSheets cards={all} />
+        <PrintSheets cards={all} layout={layout} />
       </div>
     </div>
   )

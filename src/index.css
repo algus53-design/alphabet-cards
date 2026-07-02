@@ -20,7 +20,7 @@ body {
 }
 
 /* ===== 양면인쇄용 플래시카드 시트 ===== */
-/* A4 한 장 = 2열 × 4행 = 8장 */
+/* A4 한 장에 2/4/8장 중 선택 (열/행 배치는 PrintSheets.jsx가 인라인 style로 지정) */
 .print-page {
   box-sizing: border-box;
   width: 210mm;
@@ -31,8 +31,6 @@ body {
 }
 .print-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(4, 1fr);
   gap: 4mm;
   height: 281mm; /* 297 - 위아래 여백 16 */
 }
@@ -82,6 +80,20 @@ body {
   font-weight: 400;
   color: #444;
 }
+/* 한 장에 들어가는 카드 수(2/4/8장)에 따라 글자 크기 조정 (카드가 클수록 글자도 크게) */
+.print-layout-2 .print-serif,
+.print-layout-2 .print-comic {
+  font-size: 90pt;
+}
+.print-layout-4 .print-serif,
+.print-layout-4 .print-comic {
+  font-size: 56pt;
+}
+.print-layout-8 .print-serif,
+.print-layout-8 .print-comic {
+  font-size: 30pt;
+}
+
 .print-index {
   position: absolute;
   right: 2mm;

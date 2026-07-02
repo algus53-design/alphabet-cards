@@ -1,13 +1,16 @@
 // 양면인쇄용 플래시카드 시트
 // - 그림 페이지(앞면)와 알파벳 페이지(뒷면)를 번갈아 생성
 // - 뒷면은 열 순서를 좌우로 뒤집어, 양면인쇄(긴 쪽 넘김) 후 앞뒤가 맞도록 정렬
-// - 인쇄 시 A4 한 장에 2열 × 4행 = 8장
+// - A4 한 장에 몇 장을 넣을지(2/4/8장)를 layout prop으로 선택
 
-const COLS = 2
-const ROWS = 4
-const PER_PAGE = COLS * ROWS
+// 한 페이지당 장수별 배치(열×행)
+const LAYOUTS = {
+  2: { cols: 1, rows: 2 },
+  4: { cols: 2, rows: 2 },
+  8: { cols: 2, rows: 4 },
+}
 
-// 배열을 페이지 단위(8장)로 자른다
+// 배열을 페이지 단위로 자른다
 function chunk(arr, size) {
   const out = []
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size))
@@ -15,12 +18,12 @@ function chunk(arr, size) {
 }
 
 // 한 행씩 좌우(열) 순서를 뒤집는다 → 양면인쇄 뒷면 정렬용
-function mirrorColumns(pageCards) {
+function mirrorColumns(pageCards, cols, rows) {
   const result = []
-  for (let r = 0; r < ROWS; r++) {
-    const row = pageCards.slice(r * COLS, r * COLS + COLS)
+  for (let r = 0; r < rows; r++) {
+    const row = pageCards.slice(r * cols, r * cols + cols)
     // 실제 카드가 없는 칸(빈칸)도 채워 위치를 유지
-    while (row.length < COLS) row.push(null)
+    while (row.length < cols) row.push(null)
     result.push(...row.reverse())
   }
   return result
@@ -58,23 +61,29 @@ function FrontCell({ card, label }) {
   )
 }
 
-export default function PrintSheets({ cards }) {
-  const pages = chunk(cards, PER_PAGE)
+export default function PrintSheets({ cards, layout = 8 }) {
+  const { cols, rows } = LAYOUTS[layout] || LAYOUTS[8]
+  const perPage = cols * rows
+  const pages = chunk(cards, perPage)
 
   return (
-    <div className="print-root">
+    <div className={`print-root print-layout-${layout}`}>
       {pages.map((pageCards, p) => {
-        const backCards = mirrorColumns(pageCards)
+        const backCards = mirrorColumns(pageCards, cols, rows)
+        const gridStyle = {
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gridTemplateRows: `repeat(${rows}, 1fr)`,
+        }
         return (
           <div key={p}>
             {/* 앞면(그림) 페이지 */}
             <div className="print-page">
-              <div className="print-grid">
+              <div className="print-grid" style={gridStyle}>
                 {pageCards.map((card, i) => (
                   <FrontCell
                     key={`f-${p}-${i}`}
                     card={card}
-                    label={card ? `${p * PER_PAGE + i + 1}` : ''}
+                    label={card ? `${p * perPage + i + 1}` : ''}
                   />
                 ))}
               </div>
@@ -82,7 +91,7 @@ export default function PrintSheets({ cards }) {
 
             {/* 뒷면(알파벳) 페이지 — 열 순서 반전 */}
             <div className="print-page">
-              <div className="print-grid">
+              <div className="print-grid" style={gridStyle}>
                 {backCards.map((card, i) => (
                   <BackCell
                     key={`b-${p}-${i}`}
